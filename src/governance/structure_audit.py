@@ -2,14 +2,15 @@ from pathlib import Path
 import pandas as pd
 
 
-def structure_audit(root: Path):
+def structure_audit(root: Path, run_root: Path | None = None):
     required = [
         'README.md', 'PROJECT_CARD.md', 'Makefile', 'pyproject.toml', 'requirements.txt', '.gitignore',
         'Dockerfile', '.dockerignore', '.github/workflows/ci.yml', 'scripts/run_pipeline.py', 'tests', 'src', 'configs', 'outputs', 'reports'
     ]
     rows = []
     for rel in required:
-        p = root / rel
+        parent = run_root if run_root is not None and rel in {"outputs", "reports"} else root
+        p = parent / rel
         rows.append({'item': rel, 'exists': p.exists(), 'type': 'dir' if p.is_dir() else 'file'})
     # Identify heavy/cache artifacts that should not be committed.
     risky_patterns = ['.pytest_cache', '__pycache__', '.venv', 'venv', '.ipynb_checkpoints']
