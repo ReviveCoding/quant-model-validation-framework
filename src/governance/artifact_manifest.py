@@ -14,7 +14,7 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def artifact_manifest(root: Path) -> pd.DataFrame:
+def artifact_manifest(root: Path, run_root: Path | None = None) -> pd.DataFrame:
     rows = []
     for root_file in ['README.md', 'PROJECT_CARD.md', 'Makefile', 'pyproject.toml', 'requirements.txt', 'Dockerfile', '.dockerignore', '.gitignore']:
         path = root / root_file
@@ -25,13 +25,14 @@ def artifact_manifest(root: Path) -> pd.DataFrame:
                 'sha256_12': _sha256(path)[:12],
             })
     for folder in ['configs', 'src', 'scripts', 'tests', 'outputs', 'reports']:
-        base = root / folder
+        parent = run_root if run_root is not None and folder in {"outputs", "reports"} else root
+        base = parent / folder
         if not base.exists():
             continue
         for path in sorted(base.rglob('*')):
             if path.is_file() and '__pycache__' not in path.parts:
                 rows.append({
-                    'artifact': str(path.relative_to(root)),
+                    'artifact': str(path.relative_to(parent)),
                     'size_bytes': path.stat().st_size,
                     'sha256_12': _sha256(path)[:12],
                 })

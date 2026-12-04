@@ -14,9 +14,9 @@ def project_path(*parts: str | Path) -> Path:
     return ROOT.joinpath(*parts)
 
 
-def ensure_dirs() -> None:
+def ensure_dirs(root: Path = ROOT) -> None:
     for directory in ("data/public", "data/synthetic", "data/processed", "outputs", "reports"):
-        project_path(directory).mkdir(parents=True, exist_ok=True)
+        (root / directory).mkdir(parents=True, exist_ok=True)
 
 
 def load_yaml(rel: str | Path):
