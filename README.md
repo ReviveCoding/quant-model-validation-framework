@@ -24,10 +24,22 @@ This is a non-production research and validation project using public-data sampl
 - Artifact manifest and run manifest for reproducibility and GitHub review
 - Dockerfile for containerized local validation
 - FRTB-inspired risk-factor modellability/data-sufficiency proxy for public-data samples
-- Baseline-vs-final validation summary showing one-sided false-pass reduction from the specialty reliability layer
+- Comparison of raw tolerance, residual-corrected tolerance and residual-corrected asymmetric gates
 - Numerical reliability: Monte Carlo convergence, seed stability, tolerance gates, optional CPU/GPU consistency scaffold
 - Specialty reliability layer: Validation Health Score, closed-form NumPy ridge residual error-correction challenger, asymmetric validation envelope
 - Governance artifacts: validation memo, model card, known limitations, compensating controls, model-risk findings, release gate
+
+## Pricing gate evaluation
+
+The default run fits ridge on the first 56 synthetic options and evaluates on the remaining 24.
+Both MAE and gate comparisons use only those 24 options. A reference risk is an original Monte Carlo
+underprice greater than 3.2% of max(|Black-Scholes price|, 1). Each gate's false-pass rate divides the
+number of reference risks it passes by all evaluation options. The release decision uses the final rate.
+
+The sample run records 3/24 false passes for raw tolerance and 1/24 for the corrected asymmetric gate.
+MAE rises from 0.2936 to 0.2974 after correction. The common threshold and small synthetic sample limit
+the comparison to this diagnostic. Run `python scripts/run_ablation_study.py` to check the saved
+case-level decisions against the pipeline summary and rebuild the table.
 
 ## Claim boundary
 

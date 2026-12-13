@@ -1,6 +1,6 @@
 # Pricing Validation Report
 
-Generated: 2026-06-04
+Generated: 2026-12-13
 
 ## Benchmark summary
 
@@ -26,6 +26,6 @@ Generated: 2026-06-04
 
 ## Residual error correction
 
-|   baseline_mae |   corrected_mae |   relative_mae_reduction | residual_model          |
-|---------------:|----------------:|-------------------------:|:------------------------|
-|       0.234914 |        0.237809 |               -0.0123211 | closed_form_numpy_ridge |
+|   train_cases |   evaluation_cases |   baseline_mae |   corrected_mae |   relative_mae_reduction | residual_model          |
+|--------------:|-------------------:|---------------:|----------------:|-------------------------:|:------------------------|
+|            56 |                 24 |       0.293582 |        0.297351 |               -0.0128372 | closed_form_numpy_ridge |

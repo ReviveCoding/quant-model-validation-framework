@@ -22,21 +22,32 @@ def _ridge_predict_closed_form(x_train: np.ndarray, y_train: np.ndarray, x_all: 
 
 
 def residual_error_correction(df, target_col='mc_error'):
+    """Fit on the first 70% of options. Return predictions and metrics only for unseen options."""
+    if len(df) < 3:
+        raise ValueError("Need at least two training cases and one evaluation case")
+    if 'option_id' in df and (df['option_id'].isna().any() or not df['option_id'].is_unique):
+        raise ValueError("Each option_id must be present and unique before splitting")
     features = df[['moneyness', 'T', 'sigma', 'r']].to_numpy(dtype=float)
     target = df[target_col].to_numpy(dtype=float)
-    split = max(int(0.7 * len(df)), 2)
-    pred = _ridge_predict_closed_form(features[:split], target[:split], features, alpha=1.0)
-    out = df.copy()
-    out['residual_correction'] = pred
+    if not np.isfinite(features).all() or not np.isfinite(target).all():
+        raise ValueError("Residual features and targets must be finite")
+    split = int(0.7 * len(df))
+    out = df.iloc[split:].copy()
+    out['residual_correction'] = _ridge_predict_closed_form(
+        features[:split], target[:split], features[split:], alpha=1.0
+    )
     out['corrected_error'] = out[target_col] - out['residual_correction']
+    out['corrected_risk_underestimation'] = out['corrected_error'] < 0
     if 'bs_price' in out.columns:
         denom = out['bs_price'].abs().clip(lower=1.0)
         out['relative_error'] = out[target_col] / denom
         out['corrected_relative_error'] = out['corrected_error'] / denom
     baseline_mae = float(np.mean(np.abs(out[target_col])))
     corrected_mae = float(np.mean(np.abs(out['corrected_error'])))
-    improvement = (baseline_mae - corrected_mae) / max(baseline_mae, 1e-12)
+    improvement = (baseline_mae - corrected_mae) / baseline_mae if baseline_mae else np.nan
     summary = pd.DataFrame([{
+        'train_cases': split,
+        'evaluation_cases': len(out),
         'baseline_mae': baseline_mae,
         'corrected_mae': corrected_mae,
         'relative_mae_reduction': improvement,

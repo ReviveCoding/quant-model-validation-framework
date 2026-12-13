@@ -30,6 +30,8 @@ def artifact_manifest(root: Path, run_root: Path | None = None) -> pd.DataFrame:
         if not base.exists():
             continue
         for path in sorted(base.rglob('*')):
+            if path.name == 'artifact_manifest.csv':
+                continue  # A manifest cannot contain its own final hash.
             if path.is_file() and '__pycache__' not in path.parts:
                 rows.append({
                     'artifact': str(path.relative_to(parent)),

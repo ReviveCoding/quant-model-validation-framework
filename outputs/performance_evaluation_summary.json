@@ -1,33 +1,33 @@
 {
   "purpose": "Lightweight local/GitHub runtime and artifact audit for the quant model validation framework.",
-  "python_executable": "C:\\Users\\bjw-0\\Downloads\\quant_model_validation_framework\\.venv\\Scripts\\python.exe",
+  "python_executable": "/tmp/quant-testing/bin/python",
   "pipeline": {
-    "command": "C:\\Users\\bjw-0\\Downloads\\quant_model_validation_framework\\.venv\\Scripts\\python.exe scripts/run_pipeline.py",
+    "command": "/tmp/quant-testing/bin/python scripts/run_pipeline.py",
     "return_code": 0,
-    "runtime_seconds": 2.8712,
-    "stdout_tail": "Pipeline completed.\nRelease decision: PASS\nValidation health score: 92.0\nFalse-pass rate: 0.000\n",
+    "runtime_seconds": 1.9625,
+    "stdout_tail": "Pipeline completed.\nRelease decision: PASS\nValidation health score: 92.0\nFalse-pass rate: 0.042\n",
     "stderr_tail": ""
   },
   "pytest": {
-    "command": "C:\\Users\\bjw-0\\Downloads\\quant_model_validation_framework\\.venv\\Scripts\\python.exe -m pytest -q",
+    "command": "/tmp/quant-testing/bin/python -m pytest -q",
     "return_code": 0,
-    "runtime_seconds": 17.942,
-    "stdout_tail": ".............................                                            [100%]\n29 passed in 17.49s\n",
+    "runtime_seconds": 11.2037,
+    "stdout_tail": ".......................................                                  [100%]\n39 passed in 10.60s\n",
     "stderr_tail": ""
   },
   "outputs": {
     "path": "outputs",
     "file_count": 51,
-    "total_kb": 672.49,
-    "largest_file": "outputs\\subportfolio_backtesting_detail.csv",
-    "largest_file_kb": 215.45
+    "total_kb": 597.25,
+    "largest_file": "outputs/subportfolio_backtesting_detail.csv",
+    "largest_file_kb": 213.16
   },
   "reports": {
     "path": "reports",
     "file_count": 20,
-    "total_kb": 77.4,
-    "largest_file": "reports\\github_runnable_audit.md",
-    "largest_file_kb": 36.69
+    "total_kb": 42.97,
+    "largest_file": "reports/var_es_backtesting_report.md",
+    "largest_file_kb": 11.01
   },
   "performance_eval_status": "PASS"
 }
