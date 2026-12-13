@@ -5,19 +5,19 @@ It is a non-production, synthetic/public-sample operational replay designed to t
 
 ## Summary
 
-|   num_operating_runs |   pass_rate |   review_or_block_rate |   recalibration_trigger_rate |   avg_runtime_seconds |   max_runtime_seconds |   avg_validation_health_score |   min_validation_health_score |   max_recent_250_exceptions |
-|---------------------:|------------:|-----------------------:|-----------------------------:|----------------------:|----------------------:|------------------------------:|------------------------------:|----------------------------:|
-|                    5 |           1 |                      0 |                            0 |                2.8694 |                3.1936 |                            92 |                            92 |                           3 |
+|   num_operating_runs |   num_decided_runs |   num_failed_runs |   pass_rate |   decided_pass_rate |   review_or_block_rate |   recalibration_trigger_rate |   avg_runtime_seconds |   max_runtime_seconds |   avg_validation_health_score |   min_validation_health_score |   max_recent_250_exceptions |
+|---------------------:|-------------------:|------------------:|------------:|--------------------:|-----------------------:|-----------------------------:|----------------------:|----------------------:|------------------------------:|------------------------------:|----------------------------:|
+|                    5 |                  5 |                 0 |           1 |                   1 |                      0 |                            1 |                1.7761 |                1.8141 |                            92 |                            92 |                           3 |
 
 ## Operating Run Log
 
-|   run_id | operating_day   |   runtime_seconds | release_decision   |   validation_health_score |   false_pass_rate |   recent_250_exceptions | traffic_light_zone   | recalibration_trigger   |
-|---------:|:----------------|------------------:|:-------------------|--------------------------:|------------------:|------------------------:|:---------------------|:------------------------|
-|        1 | 2026-06-01      |            2.7604 | PASS               |                        92 |               nan |                       3 | GREEN                | False                   |
-|        2 | 2026-06-02      |            2.7042 | PASS               |                        92 |               nan |                       3 | GREEN                | False                   |
-|        3 | 2026-06-03      |            2.7399 | PASS               |                        92 |               nan |                       3 | GREEN                | False                   |
-|        4 | 2026-06-04      |            2.9487 | PASS               |                        92 |               nan |                       3 | GREEN                | False                   |
-|        5 | 2026-06-05      |            3.1936 | PASS               |                        92 |               nan |                       3 | GREEN                | False                   |
+|   run_id | operating_day   | run_status   | error   |   runtime_seconds | release_decision   |   validation_health_score |   false_pass_rate |   recent_250_exceptions | traffic_light_zone   | recalibration_trigger   |
+|---------:|:----------------|:-------------|:--------|------------------:|:-------------------|--------------------------:|------------------:|------------------------:|:---------------------|:------------------------|
+|        1 | 2026-06-01      | SUCCEEDED    |         |            1.7539 | PASS               |                        92 |         0.0416667 |                       3 | GREEN                | True                    |
+|        2 | 2026-06-02      | SUCCEEDED    |         |            1.8141 | PASS               |                        92 |         0.0416667 |                       3 | GREEN                | True                    |
+|        3 | 2026-06-03      | SUCCEEDED    |         |            1.7943 | PASS               |                        92 |         0.0416667 |                       3 | GREEN                | True                    |
+|        4 | 2026-06-04      | SUCCEEDED    |         |            1.8061 | PASS               |                        92 |         0.0416667 |                       3 | GREEN                | True                    |
+|        5 | 2026-06-05      | SUCCEEDED    |         |            1.7121 | PASS               |                        92 |         0.0416667 |                       3 | GREEN                | True                    |
 
 ## Interpretation
 

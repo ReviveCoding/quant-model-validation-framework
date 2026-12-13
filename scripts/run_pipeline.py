@@ -47,7 +47,7 @@ from governance.model_card import model_card_text
 from governance.known_limitations import limitations_text
 from governance.compensating_controls import controls_text
 from governance.regulatory_mapping import regulatory_mapping_table
-from governance.baseline_final_summary import build_baseline_vs_final_summary
+from governance.baseline_final_summary import build_baseline_vs_final_summary, measure_pricing_gates, write_ablation
 from governance.structure_audit import structure_audit
 from governance.artifact_manifest import artifact_manifest, run_manifest
 
@@ -93,13 +93,16 @@ def main(run_root=None):
         })
     benchmark = pd.DataFrame(rows)
     benchmark_gated = apply_tolerance_gate(benchmark, error_col='rel_abs_error', warn=0.05, block=0.15)
-    write_csv(run_root / 'outputs/benchmark_comparison.csv', benchmark_gated)
 
     # Residual error correction and asymmetric validation
     residual_detail, residual_summary = residual_error_correction(benchmark, 'mc_error')
+    benchmark_gated['split'] = np.where(
+        benchmark_gated['option_id'].isin(residual_detail['option_id']), 'evaluation', 'train'
+    )
+    write_csv(run_root / 'outputs/benchmark_comparison.csv', benchmark_gated)
     write_csv(run_root / 'outputs/residual_error_correction_detail.csv', residual_detail)
     write_csv(run_root / 'outputs/residual_error_correction_summary.csv', residual_summary)
-    asym = asymmetric_envelope(residual_detail, 'corrected_relative_error', 'risk_underestimation')
+    asym = asymmetric_envelope(residual_detail, 'corrected_relative_error', 'corrected_risk_underestimation')
     write_csv(run_root / 'outputs/asymmetric_validation_envelope.csv', asym)
 
     # No-arbitrage and Greeks
@@ -164,7 +167,7 @@ def main(run_root=None):
     write_csv(run_root / 'outputs/backtesting_exceptions.csv', bt)
     bt_summary = summarize_exceptions(bt)
     write_csv(run_root / 'outputs/backtesting_summary.csv', bt_summary)
-    kup = kupiec_pof_test(bt['exception'].sum(), len(bt), alpha=0.99)
+    kup = kupiec_pof_test(bt['exception'].sum(), len(bt), alpha=bt_cfg['confidence_level'])
     chr_res = christoffersen_independence_test(bt['exception'].astype(int).to_numpy())
     kc = pd.DataFrame([kup, chr_res])
     write_csv(run_root / 'outputs/kupiec_christoffersen_results.csv', kc)
@@ -186,10 +189,11 @@ def main(run_root=None):
     sens = assumption_sensitivity(market['portfolio_pnl'])
     write_csv(run_root / 'outputs/assumption_sensitivity_matrix.csv', sens)
 
-    # False-pass measurement: baseline only checks absolute mc pricing error; final includes asymmetric envelope.
-    baseline_pass = benchmark_gated['gate'].eq('PASS')
-    risky = asym['asymmetric_status'].eq('BLOCK')
-    false_pass_rate = float((baseline_pass & risky).mean())
+    scores = measure_pricing_gates(benchmark_gated, asym)
+    baseline_rate = scores.loc['baseline', 'false_pass_rate']
+    false_pass_rate = scores.loc['final', 'false_pass_rate']
+    reduction = scores.loc['final', 'false_pass_reduction_vs_baseline_pct']
+    reduction_text = f"{reduction:.1f}%" if np.isfinite(reduction) else "undefined"
 
     # Findings, health, release
     findings = build_findings(
@@ -205,13 +209,13 @@ def main(run_root=None):
     write_json(run_root / 'outputs/release_decision.json', decision)
     baseline_final = build_baseline_vs_final_summary(benchmark_gated, asym, findings, decision)
     write_csv(run_root / 'outputs/baseline_vs_final_validation_summary.csv', baseline_final)
+    write_ablation(scores, run_root)
     regulatory_map = regulatory_mapping_table()
     write_csv(run_root / 'outputs/regulatory_mapping_table.csv', regulatory_map)
     structure_req, non_github = structure_audit(project_path(), run_root)
     write_csv(run_root / 'outputs/github_runnable_structure_audit.csv', structure_req)
     write_csv(run_root / 'outputs/non_github_artifacts.csv', non_github)
     artifact_idx = artifact_manifest(project_path(), run_root)
-    write_csv(run_root / 'outputs/artifact_manifest.csv', artifact_idx)
     write_json(run_root / 'outputs/run_manifest.json', run_manifest(project_path(), decision))
 
     # Reports
@@ -232,7 +236,8 @@ def main(run_root=None):
     ]))
     write_md(run_root / 'reports/resume_metrics_report.md', make_report('Resume Metrics Report', [
         ('Baseline vs final validation summary', baseline_final.to_markdown(index=False)),
-        ('Recommended phrasing', 'Use false-pass reduction, subportfolio backtesting, regulatory-style mapping, and public-data sample validation as evidence. Do not claim production trading-desk or regulatory-capital use.'),
+        ('Interpretation', 'This small synthetic comparison measures missed original underpricing. The reference and asymmetric rule share a threshold. Report counts alongside rates and check the separate MAE result.'),
+        ('Residual error correction on the same options', residual_summary.to_markdown(index=False)),
     ]))
     write_md(run_root / 'reports/model_scope_and_use_case.md', make_report('Model Scope and Use Case', [
         ('Scope', 'Independent validation of pricing, rates, Monte Carlo simulation, VaR/ES, backtesting, and numerical reliability.'),
@@ -293,10 +298,11 @@ def main(run_root=None):
     write_md(run_root / 'reports/executive_summary.md', make_report('Executive Summary', [
         ('Purpose', 'This offline framework validates pricing/rates/risk models using benchmark comparison, backtesting, numerical reliability checks, and model-risk governance artifacts.'),
         ('Final decision', decision),
-        ('Key metrics', f"Historical VaR99={hvar:,.2f}; Historical ES99={hes:,.2f}; stressed VaR multiplier={float(stressed_var['stressed_var_multiplier'].iloc[0]):.2f}; PLA proxy correlation={float(pnl_attr_summary['pla_proxy_correlation'].iloc[0]):.3f}; APL/HPL corr={float(apl_hpl_comparison['apl_hpl_correlation'].iloc[0]):.3f}; LH-ES component sum={float(liquidity_es['component_scaled_es_sum_proxy'].iloc[0]):,.2f}; baseline false-pass rate={false_pass_rate:.3f}; relative false-pass reduction={float(baseline_final.loc[baseline_final['metric']=='relative_false_pass_reduction','value'].iloc[0]):.1%}; release={decision['release_decision']}."),
+        ('Key metrics', f"Historical VaR99={hvar:,.2f}; Historical ES99={hes:,.2f}; stressed VaR multiplier={float(stressed_var['stressed_var_multiplier'].iloc[0]):.2f}; PLA proxy correlation={float(pnl_attr_summary['pla_proxy_correlation'].iloc[0]):.3f}; APL/HPL corr={float(apl_hpl_comparison['apl_hpl_correlation'].iloc[0]):.3f}; LH-ES component sum={float(liquidity_es['component_scaled_es_sum_proxy'].iloc[0]):,.2f}; baseline false-pass rate={baseline_rate:.3f}; final false-pass rate={false_pass_rate:.3f}; relative false-pass reduction={reduction_text}; release={decision['release_decision']}."),
         ('Safe resume wording', 'Independent Python quant model validation framework with derivatives, rates, Monte Carlo, VaR/ES, backtesting, numerical reliability, validation memos, and synthetic/public-data claim boundaries.'),
     ]))
 
+    write_csv(run_root / 'outputs/artifact_manifest.csv', artifact_manifest(project_path(), run_root))
     print('Pipeline completed.')
     print(f"Release decision: {decision['release_decision']}")
     print(f"Validation health score: {decision['validation_health_score']:.1f}")

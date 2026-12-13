@@ -1,19 +1,28 @@
 # Resume Metrics Report
 
-Generated: 2026-06-04
+Generated: 2026-12-13
 
 ## Baseline vs final validation summary
 
-| metric                        | value   | interpretation                                                                                        |
-|:------------------------------|:--------|:------------------------------------------------------------------------------------------------------|
-| baseline_false_pass_rate      | 0.0625  | Naive tolerance-only gate passing cases with one-sided underestimation risk.                          |
-| final_false_pass_rate         | 0.0     | False-pass rate after residual challenger, asymmetric envelope, and release gate.                     |
-| relative_false_pass_reduction | 1.0     | Relative reduction from baseline to final validation framework.                                       |
-| baseline_risky_cases          | 7       | Cases caught only after applying one-sided risk-underestimation logic.                                |
-| final_block_cases             | 1       | Final asymmetric-envelope BLOCK cases after residual correction.                                      |
-| high_or_critical_findings     | 0       | Findings requiring review or blocking release.                                                        |
-| final_release_decision        | PASS    | PASS/REVIEW/BLOCK decision from validation health score, finding severity, and final false-pass rate. |
+| metric                        | value                | interpretation                                                              |
+|:------------------------------|:---------------------|:----------------------------------------------------------------------------|
+| evaluation_cases              | 24                   | Options excluded from ridge fitting. Denominator for both false-pass rates. |
+| baseline_risky_cases          | 3                    | Uncorrected MC price below Black-Scholes by more than 3.2% of max(|BS|, 1). |
+| baseline_false_pass_cases     | 3                    | Reference risks passed by the raw tolerance gate.                           |
+| final_false_pass_cases        | 1                    | Same reference risks passed by the corrected asymmetric gate.               |
+| baseline_false_pass_rate      | 0.125                | Baseline false passes per evaluation option.                                |
+| final_false_pass_rate         | 0.041666666666666664 | Final false passes per evaluation option, used for release.                 |
+| relative_false_pass_reduction | 0.6666666666666667   | Relative change against baseline. Undefined for a zero baseline.            |
+| final_block_cases             | 0                    | Corrected asymmetric gate BLOCK cases.                                      |
+| high_or_critical_findings     | 0                    | Findings requiring review or blocking release.                              |
+| final_release_decision        | PASS                 | Global decision using health, findings and measured final rate.             |
 
-## Recommended phrasing
+## Interpretation
 
-Use false-pass reduction, subportfolio backtesting, regulatory-style mapping, and public-data sample validation as evidence. Do not claim production trading-desk or regulatory-capital use.
+This small synthetic comparison measures missed original underpricing. The reference and asymmetric rule share a threshold. Report counts alongside rates and check the separate MAE result.
+
+## Residual error correction on the same options
+
+|   train_cases |   evaluation_cases |   baseline_mae |   corrected_mae |   relative_mae_reduction | residual_model          |
+|--------------:|-------------------:|---------------:|----------------:|-------------------------:|:------------------------|
+|            56 |                 24 |       0.293582 |        0.297351 |               -0.0128372 | closed_form_numpy_ridge |
