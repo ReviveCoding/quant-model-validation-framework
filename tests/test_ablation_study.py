@@ -5,7 +5,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_ablation_study_generates_resume_metrics():
+def test_ablation_study_writes_comparison_table_and_report():
     result = subprocess.run(
         [sys.executable, "scripts/run_ablation_study.py"],
         cwd=ROOT,

@@ -14,6 +14,6 @@ This offline framework validates pricing/rates/risk models using benchmark compa
 
 Historical VaR99=24,056.41; Historical ES99=28,054.33; stressed VaR multiplier=1.15; PLA proxy correlation=0.929; APL/HPL corr=0.929; LH-ES component sum=50,696.34; baseline false-pass rate=0.125; final false-pass rate=0.042; relative false-pass reduction=66.7%; release=PASS.
 
-## Safe resume wording
+## Interpreting the pricing comparison
 
-Independent Python quant model validation framework with derivatives, rates, Monte Carlo, VaR/ES, backtesting, numerical reliability, validation memos, and synthetic/public-data claim boundaries.
+The pricing comparison uses held-out synthetic options. Read the [false-pass counts and MAE](pricing_gate_metrics.md) together. A lower false-pass rate can coincide with higher mean absolute error.

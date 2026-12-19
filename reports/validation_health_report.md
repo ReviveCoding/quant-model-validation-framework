@@ -17,7 +17,7 @@ Generated: 2026-12-13
 | metric                        | value                | interpretation                                                              |
 |:------------------------------|:---------------------|:----------------------------------------------------------------------------|
 | evaluation_cases              | 24                   | Options excluded from ridge fitting. Denominator for both false-pass rates. |
-| baseline_risky_cases          | 3                    | Uncorrected MC price below Black-Scholes by more than 3.2% of max(|BS|, 1). |
+| baseline_risky_cases          | 3                    | Uncorrected MC price below Black-Scholes by more than 3.2% of max(\|BS\|, 1). |
 | baseline_false_pass_cases     | 3                    | Reference risks passed by the raw tolerance gate.                           |
 | final_false_pass_cases        | 1                    | Same reference risks passed by the corrected asymmetric gate.               |
 | baseline_false_pass_rate      | 0.125                | Baseline false passes per evaluation option.                                |
