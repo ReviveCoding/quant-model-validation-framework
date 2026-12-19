@@ -234,8 +234,10 @@ def main(run_root=None):
         ('Purpose', 'Maps market-risk/model-validation concepts to implemented project artifacts without claiming regulatory compliance.'),
         ('Mapping table', regulatory_map.to_markdown(index=False)),
     ]))
-    write_md(run_root / 'reports/resume_metrics_report.md', make_report('Resume Metrics Report', [
-        ('Baseline vs final validation summary', baseline_final.to_markdown(index=False)),
+    # Escape column delimiters in expressions such as max(|BS|, 1).
+    summary_table = baseline_final.to_markdown(index=False).replace('|BS|', r'\|BS\|')
+    write_md(run_root / 'reports/pricing_gate_metrics.md', make_report('Pricing Gate Metrics', [
+        ('Baseline vs final validation summary', summary_table),
         ('Interpretation', 'This small synthetic comparison measures missed original underpricing. The reference and asymmetric rule share a threshold. Report counts alongside rates and check the separate MAE result.'),
         ('Residual error correction on the same options', residual_summary.to_markdown(index=False)),
     ]))
@@ -277,7 +279,7 @@ def main(run_root=None):
     write_md(run_root / 'reports/validation_health_report.md', make_report('Validation Health Report', [
         ('Health score', health.to_markdown(index=False)),
         ('False-pass rate', false_pass_rate),
-        ('Baseline vs final validation summary', baseline_final.to_markdown(index=False)),
+        ('Baseline vs final validation summary', summary_table),
         ('ES tail diagnostics', es_tail.to_markdown(index=False)),
         ('APL/HPL proxy comparison', apl_hpl_comparison.to_markdown(index=False)),
         ('Asymmetric envelope status counts', asym['asymmetric_status'].value_counts().to_markdown()),
@@ -299,7 +301,7 @@ def main(run_root=None):
         ('Purpose', 'This offline framework validates pricing/rates/risk models using benchmark comparison, backtesting, numerical reliability checks, and model-risk governance artifacts.'),
         ('Final decision', decision),
         ('Key metrics', f"Historical VaR99={hvar:,.2f}; Historical ES99={hes:,.2f}; stressed VaR multiplier={float(stressed_var['stressed_var_multiplier'].iloc[0]):.2f}; PLA proxy correlation={float(pnl_attr_summary['pla_proxy_correlation'].iloc[0]):.3f}; APL/HPL corr={float(apl_hpl_comparison['apl_hpl_correlation'].iloc[0]):.3f}; LH-ES component sum={float(liquidity_es['component_scaled_es_sum_proxy'].iloc[0]):,.2f}; baseline false-pass rate={baseline_rate:.3f}; final false-pass rate={false_pass_rate:.3f}; relative false-pass reduction={reduction_text}; release={decision['release_decision']}."),
-        ('Safe resume wording', 'Independent Python quant model validation framework with derivatives, rates, Monte Carlo, VaR/ES, backtesting, numerical reliability, validation memos, and synthetic/public-data claim boundaries.'),
+        ('Interpreting the pricing comparison', 'The pricing comparison uses held-out synthetic options. Read the [false-pass counts and MAE](pricing_gate_metrics.md) together. A lower false-pass rate can coincide with higher mean absolute error.'),
     ]))
 
     write_csv(run_root / 'outputs/artifact_manifest.csv', artifact_manifest(project_path(), run_root))

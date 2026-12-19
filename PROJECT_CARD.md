@@ -4,7 +4,7 @@
 Quant Model Validation & Numerical Risk Simulation Framework
 
 ## Purpose
-Create a runnable, non-production independent model-validation framework showing quant fundamentals, validation discipline, numerical reliability, and governance-ready reporting for market-risk/model-validation roles.
+Compare pricing models and risk estimates against independent benchmarks, measure numerical error and record the evidence for each release decision.
 
 ## Data
 - Default: synthetic option/rates/market-risk portfolios.
@@ -30,7 +30,7 @@ Offline portfolio project. Not production. Not regulatory-capital compliant. Use
 - Added subportfolio VaR backtesting proxies for derivatives, rates, spread-risk, and aggregate P&L.
 - Added regulatory-style mapping memo for VaR/ES/backtesting/stress/assumption testing artifacts.
 - Added baseline-vs-final validation summary with one-sided false-pass reduction metrics.
-- Added `reports/resume_metrics_report.md` to separate resume-safe evidence from non-production claim boundaries.
+- Added the [pricing gate report](reports/pricing_gate_metrics.md) to compare missed underpricing with absolute error on the same evaluation cases.
 
 
 ## Enhanced v3 additions

@@ -30,8 +30,8 @@ None detected.
 
 | artifact                                   |   size_bytes | sha256_12    |
 |:-------------------------------------------|-------------:|:-------------|
-| README.md                                  |         5843 | bb289c6a39ad |
-| PROJECT_CARD.md                            |         3308 | f54b750fd387 |
+| README.md                                  |         5864 | 0cb0087503fb |
+| PROJECT_CARD.md                            |         3273 | a04c6139fb24 |
 | Makefile                                   |          544 | 9aea53b0963c |
 | pyproject.toml                             |          272 | 72a0ebedfc7e |
 | requirements.txt                           |           95 | d83db53bcfd5 |

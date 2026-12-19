@@ -97,7 +97,7 @@ Key files:
 - `outputs/release_decision.json`
 - `reports/public_market_data_validation_report.md`
 - `reports/regulatory_mapping_memo.md`
-- `reports/resume_metrics_report.md`
+- [Pricing gate metrics](reports/pricing_gate_metrics.md)
 - `reports/model_risk_validation_memo.md`
 - `reports/executive_summary.md`
 

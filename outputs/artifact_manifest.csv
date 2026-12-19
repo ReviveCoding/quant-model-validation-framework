@@ -1,6 +1,6 @@
 artifact,size_bytes,sha256_12
-README.md,5843,bb289c6a39ad
-PROJECT_CARD.md,3308,f54b750fd387
+README.md,5864,0cb0087503fb
+PROJECT_CARD.md,3273,a04c6139fb24
 Makefile,544,9aea53b0963c
 pyproject.toml,272,72a0ebedfc7e
 requirements.txt,95,d83db53bcfd5
@@ -27,7 +27,7 @@ src/data/validate_data_quality.py,1062,567e07078888
 src/governance/__init__.py,0,e3b0c44298fc
 src/governance/artifact_manifest.py,2134,bc9c322853f2
 src/governance/baseline_final_summary.py,5893,4e17d5d39ac3
-src/governance/compensating_controls.py,417,a8af5183c419
+src/governance/compensating_controls.py,412,9332c3a2cabf
 src/governance/finding_severity.py,6399,01dd6a9914ad
 src/governance/known_limitations.py,566,3e83c45ebc76
 src/governance/model_card.py,513,6d56bb33eb3a
@@ -76,8 +76,8 @@ src/validation/stress_scenario_coverage.py,1321,7d3f196aa1e3
 scripts/evaluate_performance.py,3143,daccaa59a721
 scripts/run_ablation_study.py,1707,845bd91b24bf
 scripts/run_operational_replay.py,8748,c40683955936
-scripts/run_pipeline.py,22136,16f30a68b350
-tests/test_ablation_study.py,509,68849852255d
+scripts/run_pipeline.py,22255,21d01035c5de
+tests/test_ablation_study.py,519,e51c0b5ad55a
 tests/test_apl_hpl_backtesting.py,520,28e559595e0d
 tests/test_artifact_manifest.py,410,4de48c7d23a6
 tests/test_backtesting.py,674,169d75ff4bb0
@@ -155,9 +155,9 @@ outputs/validation_health_scores.csv,66,0b110cdb7f8b
 outputs/var_es_results.csv,184,2f0defff19d2
 reports/assumption_impact_report.md,462,c2cbe32080cf
 reports/baseline_vs_enhanced_ablation_report.md,1752,da614cce9dbf
-reports/compensating_controls.md,372,d9ffefcbec59
-reports/executive_summary.md,1046,9c9c559cc9ff
-reports/github_runnable_audit.md,2918,d355298ef31b
+reports/compensating_controls.md,367,d1a29a2a4067
+reports/executive_summary.md,1064,7f64478dca5d
+reports/github_runnable_audit.md,2918,d48008fb959a
 reports/known_limitations.md,517,3ca71fe33013
 reports/model_card.md,459,68ca8828161c
 reports/model_operations_runbook.md,908,290e26819dfe
@@ -169,7 +169,7 @@ reports/performance_evaluation_report.md,468,b0b7b958e53b
 reports/pricing_validation_report.md,1359,a9a4a2117f33
 reports/public_market_data_validation_report.md,3883,cfde101f58bc
 reports/regulatory_mapping_memo.md,2416,96215bbf9050
-reports/resume_metrics_report.md,2350,0f712f571ae0
+reports/pricing_gate_metrics.md,2351,e2c9e32b9213
 reports/stress_testing_report.md,970,c77413dc8240
-reports/validation_health_report.md,4208,2247f016e53a
+reports/validation_health_report.md,4210,acd190294a06
 reports/var_es_backtesting_report.md,11278,7f2f4657654d
