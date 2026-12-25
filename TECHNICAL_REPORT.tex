@@ -1,0 +1,190 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={False passes in a Monte Carlo pricing check},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize quant-model-validation-framework}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{False passes in a Monte Carlo pricing check}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries False passes in a Monte Carlo pricing check\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A pricing correction can reduce the number of materially underpriced options that pass validation even if mean absolute error increases. The experiment uses the same 24 evaluation contracts for both quantities and freezes the reference risk label before applying either decision rule.
+
+\sub{Main finding}
+
+One contract accounts for a third of the conditional miss rate. This makes the effect of a single changed decision more informative than another decimal place in the relative improvement.
+
+\sub{Construction}
+
+The pipeline fits a ridge residual correction on 56 synthetic options. On the remaining 24, let $B$ denote the Black-Scholes reference and $M$ the original Monte Carlo estimate. A reference risk occurs when $B-M>0.032\max(|B|,1)$. Keeping the label tied to the original estimate prevents the challenger from changing which cases count as risky.
+
+For each gate, count risky cases receiving a pass and divide by all 24 evaluation options. This answers how often the entire evaluation flow lets a risk through. Conditioning instead on the three risky options answers how frequently the gate misses a known risk.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Raw and corrected gates & Risky contracts passing validation & 24 options \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/quant-model-validation-framework/tree/7a5ac0c29ade1169440860a631eb835ea2237109}{\texttt{7a5ac0c29ade}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Paired diagnostic}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.52476\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.19962\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.27562\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Quantity & \bfseries\color{Teal} Raw tolerance & \bfseries\color{Teal} Corrected asymmetric gate \\
+\midrule
+False passes & 3 & 1 \\
+Per evaluation case & 12.50\% & 4.17\% \\
+Conditional on reference risk & 100\% & 33.33\% \\
+Pricing MAE & 0.2936 & 0.2974 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Two fewer false passes produce a 66.7\% relative reduction, while mean error rises by 0.0038. With only three risky cases, changing one disposition moves the conditional miss rate by 33.33 percentage points. The result is sensitive to both the sample and the threshold.
+
+\sub{Numerical check}
+
+\mathline{3/24-1/24=0.08333\ldots}
+
+The absolute change is about 8.33 percentage points across the evaluation flow. The small increase in MAE uses all prices and can arise even if the corrected gate catches the most important underestimates.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{A denominator check for rare pricing errors}
+
+Let $R$ mark an original underpricing breach and $P$ a pass under the gate being evaluated. The experiment fixes $R$ across gates. This keeps the prevalence of reference risks constant while changing the disposition of each contract.
+
+\sub{Proposition}
+
+The probability of a false pass across the evaluation flow is the product of breach prevalence and the conditional pass probability for breached contracts.
+
+\mathline{\widehat P(P\cap R)=\frac{n_R}{n}\frac{n_{P\cap R}}{n_R}=\frac{3}{24}\frac{n_{P\cap R}}{3}.}
+
+\textbf{Derivation.} Count the passed breaches once and cancel the positive breach count. If no reference breach occurs, the joint rate is zero while the conditional estimate is undefined. If the challenger redefines the breach after correction, its denominator changes and this comparison no longer holds on a common risk set.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Passes on breached cases & \bfseries\color{Teal} Overall rate, \% & \bfseries\color{Teal} Conditional rate, \% \\
+\midrule
+0 & 0 & 0 \\
+1 & 4.166667 & 33.333333 \\
+2 & 8.333333 & 66.666667 \\
+3 & 12.5 & 100 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The raw and corrected results occupy the last and second rows respectively. The change is two contracts. Under an independent binomial thought experiment, a gate missing one in three cases would still record zero misses with probability $(2/3)^3$ on three cases.
+
+\chaptertitle{04\quad VERIFICATION}{Recovering the paired information}
+
+\kicker{Audit unit\quad option contract}
+
+Retain the reference value, uncorrected simulation and both gate decisions for every contract. Recompute breach labels once. Match simulation draws wherever the estimators permit, then report both rejected safe contracts and passed breaches. A smaller false-pass count alone could result from rejecting everything.
+
+\sub{Statistical considerations}
+
+For two binary outcomes measured on the same eligible units, let $g$ count changes from failure to success and $l$ changes from success to failure. Define $D_i$ as candidate success minus reference success. Under independent pairs the sample mean and its estimated variance are
+
+\mathline{\bar D=\frac{g-l}{n},\qquad \widehat{\operatorname{Var}}(\bar D)=\frac{g+l-n\bar D^2}{n(n-1)}\quad(n>1).}
+
+Each discordance contributes one squared difference and each agreement contributes zero. Centering these squares and dividing by the sample degrees of freedom gives the variance formula. Marginal success totals recover the numerator of the mean, but generally leave $g+l$ unknown.
+
+Retain tied failures in the denominator. When records share an underlying source, sum paired changes within that source before assessing uncertainty. An exact sign comparison assumes independent orientations under its null. A test on a selected subset answers a narrower question than a comparison across all scheduled cases.
+
+\sub{Independent checks}
+
+Run {\small\texttt{python scripts/\allowbreak{}run\_ablation\_study.py}} to reconcile case-level decisions with the summary. Keep market-risk backtesting separate. Its eight exceptions over 550 observations and three in the most recent 250 use dates as observations. Those counts cannot enlarge the option validation sample or establish that the correction generalizes to a live portfolio.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{quant-model-validation-framework}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/outputs/baseline_vs_final_validation_summary.csv}{outputs/\allowbreak{}baseline\_\allowbreak{}vs\_\allowbreak{}final\_\allowbreak{}validation\_\allowbreak{}summary.csv}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/reports/pricing_validation_report.md}{reports/\allowbreak{}pricing\_\allowbreak{}validation\_\allowbreak{}report.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/outputs/backtesting_summary.csv}{outputs/\allowbreak{}backtesting\_\allowbreak{}summary.csv}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/scripts/run_ablation_study.py}{scripts/\allowbreak{}run\_\allowbreak{}ablation\_\allowbreak{}study.py}}
+
+\endgroup
+
+\sub{Methods and data}
+
+The rejection decision [M1] is sensitive to asymmetric consequences. Small-count binomial inference [M2] requires a sampling model. Accuracy of point estimates [M3] is assessed here separately from the gate decision.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
+
+\entry{M2}{\href{https://doi.org/10.1093/biomet/26.4.404}{C. Clopper and E. Pearson (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika. 10.1093/biomet/26.4.404}}
+
+\entry{M3}{\href{https://doi.org/10.1198/jasa.2011.r10138}{T. Gneiting (2011). Making and Evaluating Point Forecasts. JASA. 10.1198/jasa.2011.r10138}}
+
+\entry{M4}{\href{https://doi.org/10.1007/BF02295996}{Q. McNemar (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika. 10.1007/BF02295996}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/quant-model-validation-framework}{ReviveCoding / quant-model-validation-framework}\par}
+
+\end{document}

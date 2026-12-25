@@ -117,4 +117,6 @@ docker build -t qmv-framework .
 docker run --rm qmv-framework
 ```
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
