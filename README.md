@@ -116,3 +116,5 @@ streamlit run src/dashboard/streamlit_app.py
 docker build -t qmv-framework .
 docker run --rm qmv-framework
 ```
+
+[Technical report](TECHNICAL_REPORT.md)
