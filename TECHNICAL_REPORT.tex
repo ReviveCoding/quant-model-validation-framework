@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize quant-model-validation-framework}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{False passes in a Monte Carlo pricing check}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries False passes in a Monte Carlo pricing check\par}
 
@@ -46,11 +52,11 @@
 
 A pricing correction can reduce the number of materially underpriced options that pass validation even if mean absolute error increases. The experiment uses the same 24 evaluation contracts for both quantities and freezes the reference risk label before applying either decision rule.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 One contract accounts for a third of the conditional miss rate. This makes the effect of a single changed decision more informative than another decimal place in the relative improvement.
 
-\sub{Construction}
+\section{Construction}
 
 The pipeline fits a ridge residual correction on 56 synthetic options. On the remaining 24, let $B$ denote the Black-Scholes reference and $M$ the original Monte Carlo estimate. A reference risk occurs when $B-M>0.032\max(|B|,1)$. Keeping the label tied to the original estimate prevents the challenger from changing which cases count as risky.
 
@@ -67,11 +73,61 @@ Raw and corrected gates & Risky contracts passing validation & 24 options \\
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/quant-model-validation-framework/tree/7a5ac0c29ade1169440860a631eb835ea2237109}{\texttt{7a5ac0c29ade}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Independent pricing and numerical error}
+
+The benchmark records the underlying price $S$, strike $K$, maturity $T$, continuously compounded rate $r$ and volatility $\sigma$ for each synthetic option. For a non-dividend-paying European call, use the standard normal distribution function $\Phi$ and compute
+
+\mathline{d_1={\log(S/K)+(r+\sigma^2/2)T\over\sigma\sqrt T},\qquad d_2=d_1-\sigma\sqrt T,\qquad B=S\Phi(d_1)-Ke^{-rT}\Phi(d_2).}
+
+Under the lognormal reference, write $S_T=S\exp((r-\sigma^2/2)T+\sigma\sqrt{T}Z)$ with standard normal $Z$. The payoff is positive for $Z>-d_2$. Integrating the strike term on that region gives the second term. Completing the square in the density multiplied by $e^{\sigma\sqrt{T}Z}$ shifts its mean by $\sigma\sqrt T$, producing $S\Phi(d_1)$ after discounting. This derivation depends on the reference distribution.
+
+The independent calculation uses the error function for $\Phi$ and the five input columns only. All 80 archived analytic prices agree within $10^{-8}$. The table uses engine price minus analytic price, evaluated separately on 56 training contracts and the 24 reserved contracts.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.1921\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.20497\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15073\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15073\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15073\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15073\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Split & \bfseries\color{Teal} Price series & \bfseries\color{Teal} Rows & \bfseries\color{Teal} Bias & \bfseries\color{Teal} MAE & \bfseries\color{Teal} Max. absolute \\
+\midrule
+train & Tree & 56 & \ensuremath{-}0.0003 & 0.0067 & 0.0281 \\
+train & Monte Carlo & 56 & \ensuremath{-}0.0436 & 0.2098 & 0.9207 \\
+train & Heston & 56 & \ensuremath{-}8.5704 & 8.5704 & 25.5731 \\
+evaluation & Tree & 24 & 0.0039 & 0.0085 & 0.0271 \\
+evaluation & Monte Carlo & 24 & \ensuremath{-}0.0405 & 0.2936 & 1.5396 \\
+evaluation & Heston & 24 & \ensuremath{-}9.1187 & 9.1187 & 19.2542 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+A tree and a Monte Carlo implementation can approximate the same reference at different numerical resolutions. The Heston column changes the volatility law. Its gap therefore combines model specification with numerical differences and cannot serve as a pure discretization error estimate.
+
+\subsection{Convergence on the fixed reference contract}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20312\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15938\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15938\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15938\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15938\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15938\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Engine & \bfseries\color{Teal} Grid & \bfseries\color{Teal} Price & \bfseries\color{Teal} Reference & \bfseries\color{Teal} Error & \bfseries\color{Teal} Std. error \\
+\midrule
+Tree & 25 & 11.4438 & 11.3485 & 0.0953 & n/a \\
+Tree & 50 & 11.2993 & 11.3485 & 0.0492 & n/a \\
+Tree & 100 & 11.3238 & 11.3485 & 0.0246 & n/a \\
+Tree & 200 & 11.3361 & 11.3485 & 0.0123 & n/a \\
+Tree & 400 & 11.3423 & 11.3485 & 0.0062 & n/a \\
+Simulation & 1000 & 9.4416 & 11.3485 & 1.9069 & 0.5022 \\
+Simulation & 2500 & 10.6959 & 11.3485 & 0.6526 & 0.3500 \\
+Simulation & 5000 & 11.0018 & 11.3485 & 0.3467 & 0.2497 \\
+Simulation & 10000 & 11.0760 & 11.3485 & 0.2725 & 0.1767 \\
+Simulation & 20000 & 11.1442 & 11.3485 & 0.2043 & 0.1248 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+For the tree the absolute error falls by roughly half on each doubling from 50 through 400 steps. This local pattern does not establish monotone convergence across strikes. A simulated call price estimates a discounted payoff mean, with independent-path standard error proportional to $N^{-1/2}$ at fixed variance. The stored interval misses at 1,000 paths and covers the reference at four larger grids. The five grids concern one contract and cannot establish nominal cross-contract coverage.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -99,7 +155,40 @@ The absolute change is about 8.33 percentage points across the evaluation flow. 
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{A denominator check for rare pricing errors}
+
+
+\section{Reconstructing the three material underestimates}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Option & \bfseries\color{Teal} Reference & \bfseries\color{Teal} Simulation & \bfseries\color{Teal} Std. error & \bfseries\color{Teal} Shortfall \\
+\midrule
+0065 & 8.96773 & 8.55174 & 0.29895 & 4.639\% \\
+0078 & 2.01748 & 1.92183 & 0.06117 & 4.741\% \\
+0079 & 6.62939 & 6.30656 & 0.17020 & 4.870\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+These are the only evaluation cases for which the signed relative gap exceeds 3.2\% using the unit price floor. Dividing each price difference by its measured standard error gives approximately 1.39, 1.56 and 1.90 standard errors. A materiality rule based on relative price can therefore flag contracts whose analytic prices still lie inside a conventional two-sided simulation interval. One criterion prices a business discrepancy and the other measures sampling noise.
+
+\subsection{A threshold sensitivity check}
+
+At a 4.5\% threshold all three remain risky. At 4.7\% only 0078 and 0079 do. At 4.8\% only 0079 does. Raising the threshold above 4.87\% removes all three, leaving conditional false-pass rate undefined. Freeze the original label definition for the paired gate result. The sensitivity exercise changes labels and cannot show that either original gate would improve under a newly fitted calibration.
+
+The uncorrected pricing MAE and corrected pricing MAE differ by 0.0038. Loss averaged over all contracts can rise even when the count of costly signed errors falls. A fair operating comparison would retain counts of safe contracts rejected, risky contracts accepted and the review cost, paired by contract. The frequency of a risky contract in this designed sample cannot price those tradeoffs for a different book.
+
+\section{What can be inferred from the two net corrections?}
+
+The three baseline risk cases all passed the old gate. Exactly one still passes under the corrected gate. Because risk status is fixed, there are two repairs and no new false passes among that set. Under independent fair orientations of a discordant pair, the probability of two favorable changes is $1/4$ and the two-sided probability is $1/2$. The measured reduction therefore has very little resolution as evidence about a new sample of contracts.
+
+Let $c_f$ denote cost per false pass and $c_r$ cost per additional review. With two repairs and a net increase of $m$ reviews, the cost difference for the 24-contract sample is $mc_r-2c_f$. If the corrected gate adds five reviews, the break-even ratio is 2.5. This example requires the stated price per review and keeps valuation losses distinct from review expense. The number of false passes alone supplies neither the realized review count nor its price.
+
+\subsection{Separating sampling error from model disagreement}
+
+For contract 0065 the observed difference of about 0.416 would equal 1.96 standard errors if the reported uncertainty were 0.2122. Holding path variance fixed would require roughly $(0.29895/0.2122)^2=1.98$ times the original path count to attain that resolution. The point difference itself would change on resimulation. A numerical accuracy study should rerun common random streams at increasing path counts and retain both signed differences and standard errors.
+
+\section{A denominator check for rare pricing errors}
 
 Let $R$ mark an original underpricing breach and $P$ a pass under the gate being evaluated. The experiment fixes $R$ across gates. This keeps the prevalence of reference risks constant while changing the disposition of each contract.
 
@@ -127,33 +216,27 @@ The probability of a false pass across the evaluation flow is the product of bre
 
 The raw and corrected results occupy the last and second rows respectively. The change is two contracts. Under an independent binomial thought experiment, a gate missing one in three cases would still record zero misses with probability $(2/3)^3$ on three cases.
 
-\chaptertitle{04\quad VERIFICATION}{Recovering the paired information}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad option contract}
 
 Retain the reference value, uncorrected simulation and both gate decisions for every contract. Recompute breach labels once. Match simulation draws wherever the estimators permit, then report both rejected safe contracts and passed breaches. A smaller false-pass count alone could result from rejecting everything.
 
-\sub{Statistical considerations}
-
-For two binary outcomes measured on the same eligible units, let $g$ count changes from failure to success and $l$ changes from success to failure. Define $D_i$ as candidate success minus reference success. Under independent pairs the sample mean and its estimated variance are
-
-\mathline{\bar D=\frac{g-l}{n},\qquad \widehat{\operatorname{Var}}(\bar D)=\frac{g+l-n\bar D^2}{n(n-1)}\quad(n>1).}
-
-Each discordance contributes one squared difference and each agreement contributes zero. Centering these squares and dividing by the sample degrees of freedom gives the variance formula. Marginal success totals recover the numerator of the mean, but generally leave $g+l$ unknown.
-
-Retain tied failures in the denominator. When records share an underlying source, sum paired changes within that source before assessing uncertainty. An exact sign comparison assumes independent orientations under its null. A test on a selected subset answers a narrower question than a comparison across all scheduled cases.
-
 \sub{Independent checks}
 
 Run {\small\texttt{python scripts/\allowbreak{}run\_ablation\_study.py}} to reconcile case-level decisions with the summary. Keep market-risk backtesting separate. Its eight exceptions over 550 observations and three in the most recent 250 use dates as observations. Those counts cannot enlarge the option validation sample or establish that the correction generalizes to a live portfolio.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{quant-model-validation-framework}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/README.md}{Project documentation}}
 
@@ -165,13 +248,29 @@ Run {\small\texttt{python scripts/\allowbreak{}run\_ablation\_study.py}} to reco
 
 \entry{R5}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/scripts/run_ablation_study.py}{scripts/\allowbreak{}run\_\allowbreak{}ablation\_\allowbreak{}study.py}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/outputs/benchmark_comparison.csv}{outputs/\allowbreak{}benchmark\_\allowbreak{}comparison.csv}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/quant-model-validation-framework/blob/7a5ac0c29ade1169440860a631eb835ea2237109/outputs/convergence_summary.csv}{outputs/\allowbreak{}convergence\_\allowbreak{}summary.csv}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 The rejection decision [M1] is sensitive to asymmetric consequences. Small-count binomial inference [M2] requires a sampling model. Accuracy of point estimates [M3] is assessed here separately from the gate decision.
 
+
+
+\textsf{\color{Teal}[S1]} The closed-form price is the computational reference under its stipulated distribution and contract assumptions.
+
+\textsf{\color{Teal}[S2]} Conditional sign calculations illustrate the limited information available from the two discordant risk cases.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
 
@@ -181,9 +280,17 @@ The rejection decision [M1] is sensitive to asymmetric consequences. Small-count
 
 \entry{M4}{\href{https://doi.org/10.1007/BF02295996}{Q. McNemar (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika. 10.1007/BF02295996}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1086/260062}{Fischer Black and Myron Scholes (1973). The pricing of options and corporate liabilities. Journal of Political Economy 81, 637-654.}}
+
+\entry{S2}{\href{https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm}{National Institute of Standards and Technology. Dataplot reference manual. Sign test.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/quant-model-validation-framework}{ReviveCoding / quant-model-validation-framework}\par}
 
